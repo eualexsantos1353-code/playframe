@@ -1,0 +1,11 @@
+PLAYFRAME - como instalar no celular
+
+1) Coloque esta pasta num site gratuito com HTTPS (o app so instala assim):
+   - Netlify Drop: acesse app.netlify.com/drop e arraste a pasta
+   - ou GitHub Pages / Cloudflare Pages
+2) Abra o endereco gerado no celular:
+   - Android (Chrome): menu ⋮ > "Instalar app" (ou "Adicionar a tela inicial")
+   - iPhone (Safari): botao Compartilhar > "Adicionar a Tela de Inicio"
+3) Pronto: o icone aparece na tela inicial, abre em tela cheia e funciona sem internet.
+
+Seus jogos ficam salvos no proprio aparelho. Trocar de celular ou limpar os dados do navegador apaga a lista.
