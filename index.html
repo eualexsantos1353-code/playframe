@@ -78,6 +78,7 @@ label.l{display:block;font-size:12px;color:var(--mu);margin:18px 0 7px}
 input[type=range]{padding:0;accent-color:var(--y)}
 .up{display:block;text-align:center;margin-top:16px;padding:13px;border:1px dashed var(--ln);border-radius:16px;color:var(--mu);font-size:13px}.up input{display:none}
 .gh{background:none;border:1px solid var(--ln);border-radius:16px;padding:13px;width:100%;margin-top:12px;color:var(--mu)}
+.imp{margin-top:16px;background:var(--cd);border:1px solid var(--ln);border-radius:18px;padding:14px}.imp summary{cursor:pointer;color:var(--mu);font-weight:600}.imp textarea{margin:12px 0 10px}button.am{cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.pc{transition:transform .25s,opacity .25s}}
 </style>
 </head>
@@ -95,7 +96,7 @@ LB={prim:"Primária",sec:"Secundária",alu:"Aluguel"},ST={jogando:"Jogando",conc
 SR=[["rafa","Rafa Gamer","rafagamer.com"],["fonte","Fonte dos Games","fontedosgames.com.br"],["dw","DW Games","dwgames.com.br"]],NM=["Início","Lojas","Meus jogos","Perfil"];
 function ld(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 var today=new Date().toISOString().slice(0,10);
-var seed=[{id:1,name:"God of War",st:"jogando",pr:65,h:24,lic:"prim"},{id:2,name:"Horizon Zero Dawn",st:"jogando",pr:40,h:16,lic:"sec"},{id:3,name:"The Last of Us Part II",st:"jogando",pr:27,h:9,lic:"alu",ad:today},{id:4,name:"Spider-Man Miles Morales",st:"concluido",pr:100,h:14,lic:"prim"},{id:5,name:"Red Dead Redemption 2",st:"desejo",pr:0,h:0,lic:""},{id:6,name:"It Takes Two",st:"desejo",pr:0,h:0,lic:""}];
+var seed=[];
 S=ld(KEY);
 if(!S||!S.length){var o=ld("playframe-v2");S=o&&o.length?o.map(function(g){g.lic=g.prim?"prim":"";return g}):seed}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -108,7 +109,7 @@ function brl(n){return"R$ "+(+n||0).toFixed(2).replace(".",",")}
 function su(k,n){var e=encodeURIComponent(n+" ps4");return k==="rafa"?"https://www.rafagamer.com/search?type=product&q="+e+"&ref=Promo10":k==="fonte"?"https://fontedosgames.com.br/?s="+e+"&post_type=product":"https://www.google.com/search?q="+encodeURIComponent("site:dwgames.com.br "+n+" ps4")}
 function left(g){return g.lic==="alu"&&g.ad?10-Math.floor((Date.now()-new Date(g.ad+"T00:00:00"))/864e5):null}
 function lt(g){var d=left(g);return g.lic?LB[g.lic]+(d!=null?" · "+(d>0?d+" dias":"expirado"):""):""}
-function cheap(g){var b=null;SR.forEach(function(s){var v=+((g.pc||{})[s[0]]);if(v>0&&(!b||v<b.v))b={v:v,k:s[0],n:s[1]}});return b}
+function cheap(g){var b=null;SR.forEach(function(s){var m=+((g.pc||{})[s[0]]),a=g.auto&&g.auto[s[0]],v=m>0?m:(a?+a.v:0);if(v>0&&(!b||v<b.v))b={v:v,k:s[0],n:s[1],auto:!(m>0)}});return b}
 function go(t){tab=t;cur=null;q="";render();window.scrollTo(0,0)}
 function op(id,s){cur=id;render();window.scrollTo(0,0);if(s)setTimeout(function(){var e=document.getElementById("lojas");if(e)e.scrollIntoView({behavior:"smooth"})},60)}
 function upd(id,k,v){S.forEach(function(g){if(g.id===id)g[k]=v});save()}
@@ -117,7 +118,7 @@ function del(id){S=S.filter(function(g){return g.id!==id});save();go(tab)}
 function tg(id){S.forEach(function(g){if(g.id===id)g.st=g.st==="desejo"?"jogando":"desejo"});save();render()}
 function add(st){var el=document.getElementById("newname"),n=el.value.trim();if(!n)return;S.push({id:Date.now(),name:n,st:st,pr:0,h:0,lic:""});save();render()}
 function pick(id,inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,700/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);upd(id,"img",c.toDataURL("image/jpeg",.78));render()};im.src=r.result};r.readAsDataURL(f)}
-function addF(st,ph){return'<div class="add"><input id="newname" placeholder="'+ph+'" aria-label="'+ph+'" onkeydown="if(event.key===\'Enter\')add(\''+st+'\')"><button class="btn" onclick="add(\''+st+'\')">Adicionar</button></div>'}
+function addF(st,ph){return'<div class="add"><input id="newname" placeholder="'+ph+'" aria-label="'+ph+'" onkeydown="if(event.key===\'Enter\')add(\''+st+'\')"><button class="btn" onclick="add(\''+st+'\')">Adicionar</button></div>'+imp(st)}
 var SV='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 function feat(){return S.filter(function(g){return g.st!=="desejo"&&g.name.toLowerCase().indexOf(q.toLowerCase())>-1}).sort(function(a,b){return(a.st==="jogando"?0:1)-(b.st==="jogando"?0:1)})}
 function home(){return'<div class="top"><div><div class="hi">Olá, <b>jogador</b>!</div><small>Continue seus jogos favoritos</small></div><div class="av" aria-hidden="true">J</div></div>'+
@@ -133,9 +134,31 @@ function lib(){var a=S.filter(function(g){return g.st==="jogando"}),b=S.filter(f
 function sec(t,l,f){return l.length?"<h2>"+t+"</h2>"+l.map(f).join(""):""}
 return'<div class="top"><h1>Meus jogos</h1><button class="rb" aria-label="Adicionar jogo" onclick="document.getElementById(\'newname\').focus()">+</button></div>'+
 '<div class="seg"><button class="'+(L?"on":"")+'" onclick="seg=\'lib\';render()">Biblioteca</button><button class="'+(L?"":"on")+'" onclick="seg=\'wish\';render()">Desejos</button></div>'+
-(L?(sec("Jogando agora",a,function(g){return tk(g,g.h+" h",lt(g)||"Sem licença")})+sec("Concluídos",b,function(g){return tk(g,g.h+" h",lt(g)||"Sem licença")})||'<div class="empty">Nenhum jogo ainda. Adicione o primeiro abaixo.</div>'):
-(sec("Para comprar",w,function(g){var c=cheap(g);return tk(g,c?brl(c.v):"Lojas",c?"Menor preço: "+c.n:"Sem preço anotado")})||'<div class="empty">Adicione jogos que você quer comprar.</div>'))+
+(L?"":wt())+(L?(sec("Jogando agora",a,function(g){return tk(g,g.h+" h",lt(g)||"Sem licença")})+sec("Concluídos",b,function(g){return tk(g,g.h+" h",lt(g)||"Sem licença")})||'<div class="empty">Nenhum jogo ainda. Adicione o primeiro abaixo.</div>'):
+(sec("Para comprar",w,function(g){var c=cheap(g);return tk(g,c?brl(c.v):"Lojas",c?(c.auto?"A partir de · ":"Menor preço · ")+c.n:"Sem preço ainda")})||'<div class="empty">Adicione jogos que você quer comprar.</div>'))+
 addF(L?"jogando":"desejo",L?"Adicionar jogo à biblioteca":"Adicionar jogo desejado")}
+var drops=[];
+function nrm(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function sim(a,b){var A=nrm(a).split(" ").filter(Boolean),B=" "+nrm(b)+" ",n=0;A.forEach(function(w){if(B.indexOf(" "+w+" ")>-1)n++});return A.length?n/A.length:0}
+function pv(t){t=t.replace(/\d+x\s*de\s*R\$\s*[\d.]+,\d{2}/gi,"");return(t.match(/R\$\s*[\d.]+,\d{2}/g)||[]).map(function(x){return parseFloat(x.replace(/[^\d,]/g,"").replace(",","."))})}
+function lastT(){try{return+localStorage.getItem("pf-last")||0}catch(e){return 0}}
+function imp(st){return'<details class="imp"><summary>Importar lista de jogos</summary><textarea id="bulk" rows="6" placeholder="Cole os nomes, um por linha" aria-label="Lista de jogos"></textarea>'+(st==="desejo"?"":'<select id="bst" aria-label="Status dos jogos"><option value="concluido">Marcar como concluídos</option><option value="jogando">Marcar como jogando</option></select>')+'<button class="btn" style="width:100%;margin-top:10px" onclick="bulk(\''+st+'\')">Importar</button></details>'}
+function bulk(st){var t=document.getElementById("bulk").value.split("\n").map(function(x){return x.trim()}).filter(Boolean),b=document.getElementById("bst"),ex=S.map(function(g){return nrm(g.name)});
+t.forEach(function(x,i){if(ex.indexOf(nrm(x))>-1)return;ex.push(nrm(x));S.push({id:Date.now()+i,name:x,st:st==="desejo"?"desejo":(b?b.value:"jogando"),pr:0,h:0,lic:""})});save();render()}
+async function pFonte(n){var h=await(await fetch("https://fontedosgames.com.br/?s="+encodeURIComponent(n+" ps4")+"&post_type=product")).text(),d=new DOMParser().parseFromString(h,"text/html"),best=null;
+d.querySelectorAll('a[href*="/produto/"]').forEach(function(a){var t=a.textContent.trim();if(!t||!/ps4/i.test(t))return;var s=sim(n,t);if(s<.6)return;var c=a,p=null;for(var i=0;i<5&&c;i++){c=c.parentElement;if(c&&/R\$/.test(c.textContent)){p=c;break}}if(!p)return;var v=pv(p.textContent);if(!v.length)return;if(!best||s>best.s)best={s:s,v:Math.min.apply(null,v),u:a.getAttribute("href")}});return best}
+async function pRafa(n){var j=await(await fetch("https://www.rafagamer.com/search/suggest.json?q="+encodeURIComponent(n+" ps4")+"&resources[type]=product&resources[limit]=6")).json(),l=(((j||{}).resources||{}).results||{}).products||[],best=null;
+l.forEach(function(p){var s=sim(n,p.title),v=parseFloat(p.price);if(s<.6||!/ps4/i.test(p.title)||!(v>0))return;if(!best||s>best.s||(s===best.s&&v<best.v))best={s:s,v:v,u:"https://www.rafagamer.com"+p.url}});return best}
+async function chk(g){g.auto=g.auto||{};var o=cheap(g),f=0;
+for(const p of [["rafa",pRafa],["fonte",pFonte]]){try{var r=await p[1](g.name);if(r)g.auto[p[0]]={v:r.v,u:r.u};else delete g.auto[p[0]]}catch(e){f++}}
+g.fail=f===2;var n=cheap(g);if(o&&n&&n.v<o.v)drops.push(g.name+" caiu para "+brl(n.v)+" · "+n.n);save()}
+async function chkAll(){var b=document.getElementById("chkb");if(b){b.disabled=true;b.textContent="Verificando…"}drops=[];
+for(const g of S.filter(function(x){return x.st==="desejo"}))await chk(g);
+try{localStorage.setItem("pf-last",Date.now())}catch(e){}render()}
+function startChk(){if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Date.now()-lastT()>216e5&&S.some(function(g){return g.st==="desejo"}))chkAll()}
+function wt(){var t=lastT();return(drops.length?'<div class="st2" style="border-color:var(--y);margin-top:16px"><div><b>Preço baixou</b>'+drops.map(function(x){return"<small>"+esc(x)+"</small>"}).join("")+"</div></div>":"")+
+'<div class="st2"><div><b>Preços das lojas</b><small>'+(t?"Verificado às "+new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"Ainda não verificado")+'</small></div><button class="am" id="chkb" onclick="chkAll()">Verificar</button></div>'+
+(S.some(function(g){return g.fail})?'<p class="mu" style="font-size:13px">Não consegui ler as lojas. A leitura automática só funciona no app instalado, com internet.</p>':'<p class="mu" style="font-size:13px">Preço automático é "a partir de" (licença mais barata). Anote o da Primária no jogo para valer mais.</p>')}
 function shop(){return'<h1>Lojas</h1><p class="mu" style="margin:6px 0 0">Busque um jogo nas três lojas e compare.</p><label class="sb">'+SV+'<input id="lq" type="search" placeholder="Nome do jogo" aria-label="Nome do jogo" oninput="lk(this.value)"></label><div style="margin-top:8px">'+
 SR.map(function(s){return'<div class="st2"><div><b>'+s[1]+"</b><small>"+s[2]+'</small></div><a class="am" data-k="'+s[0]+'" href="'+su(s[0],"")+'" target="_blank" rel="noopener">Buscar ↗</a></div>'}).join("")+'</div><p class="mu" style="font-size:13px;margin-top:16px">Dica: a licença escolhida muda o preço. Anote o valor na página do jogo.</p>'}
 function lk(v){Array.prototype.forEach.call(document.querySelectorAll("a[data-k]"),function(a){a.href=su(a.dataset.k,v)})}
@@ -154,7 +177,7 @@ return'<div class="art" style="background:'+bgs(g)+'">'+(g.img?"":"<span>"+esc(g
 (g.lic==="alu"?'<label class="l" for="ad">Data da compra do aluguel</label><input id="ad" type="date" value="'+(g.ad||"")+'" onchange="upd('+i+',\'ad\',this.value);render()"><p class="mu" style="margin:8px 0 0;font-size:13px">'+(d==null?"":d>0?"Faltam "+d+" dias para expirar.":"Aluguel expirado.")+"</p>":"")+
 '<label class="l" for="paid">Preço pago (R$)</label><input id="paid" type="number" min="0" step="0.01" placeholder="0,00" value="'+(g.paid==null?"":g.paid)+'" onchange="upd('+i+',\'paid\',this.value===\'\'?null:+this.value);render()">'+
 '<h2 id="lojas">Lojas</h2><p class="mu" style="margin:-6px 0 12px;font-size:13px">Abra a loja, veja o preço da licença que quer e anote aqui.</p>'+
-SR.map(function(s){var v=(g.pc||{})[s[0]];return'<div class="lj'+(c&&c.k===s[0]?" best":"")+'"><b>'+s[1]+(c&&c.k===s[0]?' <span class="tg y">menor</span>':"")+'</b><input type="number" min="0" step="0.01" placeholder="R$" aria-label="Preço na '+s[1]+'" value="'+(v||"")+'" onchange="updP('+i+',\''+s[0]+'\',this.value===\'\'?null:+this.value);render()"><a href="'+su(s[0],g.name)+'" target="_blank" rel="noopener">Abrir ↗</a></div>'}).join("")+
+SR.map(function(s){var v=(g.pc||{})[s[0]];return'<div class="lj'+(c&&c.k===s[0]?" best":"")+'"><b>'+s[1]+(c&&c.k===s[0]?' <span class="tg y">menor</span>':"")+'</b><input type="number" min="0" step="0.01" placeholder="'+(g.auto&&g.auto[s[0]]?"auto "+g.auto[s[0]].v:"R$")+'" aria-label="Preço na '+s[1]+'" value="'+(v||"")+'" onchange="updP('+i+',\''+s[0]+'\',this.value===\'\'?null:+this.value);render()"><a href="'+su(s[0],g.name)+'" target="_blank" rel="noopener">Abrir ↗</a></div>'}).join("")+
 '<label class="l" for="nt">Anotações</label><textarea id="nt" rows="3" oninput="upd('+i+',\'nt\',this.value)">'+esc(g.nt||"")+'</textarea>'+
 '<label class="up">Usar foto da galeria como capa<input type="file" accept="image/*" onchange="pick('+i+',this)"></label><button class="gh" onclick="del('+i+')">Remover jogo</button></div>'}
 function render(){var g=S.filter(function(x){return x.id===cur})[0],a=document.getElementById("app");
@@ -163,6 +186,7 @@ document.getElementById("nav").style.display=g?"none":"block";
 if(!g&&tab==="home")rc();
 ["home","shop","lib","me"].forEach(function(t,k){var b=document.getElementById("n"+k);b.className=tab===t?"on":"";b.setAttribute("aria-label",NM[k])})}
 render();
+startChk();
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[target="_blank"]');
 if(a&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser){e.preventDefault();Capacitor.Plugins.Browser.open({url:a.href})}});

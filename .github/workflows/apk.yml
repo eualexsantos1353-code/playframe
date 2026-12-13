@@ -46,6 +46,11 @@ jobs:
       - name: Sincronizar
         run: npx cap sync android
 
+      - name: Usar chave fixa (para atualizar por cima)
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+
       - name: Compilar APK
         working-directory: android
         run: |
