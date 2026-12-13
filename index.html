@@ -164,6 +164,8 @@ if(!g&&tab==="home")rc();
 ["home","shop","lib","me"].forEach(function(t,k){var b=document.getElementById("n"+k);b.className=tab===t?"on":"";b.setAttribute("aria-label",NM[k])})}
 render();
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[target="_blank"]');
+if(a&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser){e.preventDefault();Capacitor.Plugins.Browser.open({url:a.href})}});
 </script>
 </body>
 </html>
